@@ -85,7 +85,7 @@ class VerifyInput(BaseModel):
  code:str=Field(min_length=6,max_length=6)
 def norm_email(v):
  v=v.strip().lower()
- if not re.fullmatch(r"[^@\\s]+@[^@\\s]+\\.[^@\\s]+",v): raise HTTPException(422,"Invalid email address.")
+ if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+",v): raise HTTPException(422,"Invalid email address.")
  return v
 def pw_hash(p,s=None):
  s=s or secrets.token_bytes(16)
@@ -117,7 +117,7 @@ def get_user(auth):
 @app.post("/api/v1/auth/register")
 def auth_register(p:RegisterInput):
  email=norm_email(p.email)
- if not re.search(r"[A-Z]",p.password) or not re.search(r"[a-z]",p.password) or not re.search(r"\\d",p.password): raise HTTPException(422,"Password needs uppercase, lowercase and a number.")
+ if not re.search(r"[A-Z]",p.password) or not re.search(r"[a-z]",p.password) or not re.search(r"\d",p.password): raise HTTPException(422,"Password needs uppercase, lowercase and a number.")
  c=db()
  if c.execute("SELECT id FROM users WHERE email=?",(email,)).fetchone(): c.close(); raise HTTPException(409,"Account already exists.")
  role="admin" if email in ADMINS else "user"
