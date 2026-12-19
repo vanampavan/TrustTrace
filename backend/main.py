@@ -32,8 +32,19 @@ def health(): return {"status":"ok","service":"TrustTrace API","time":datetime.n
 
 @app.get("/api/v1/dashboard")
 def dashboard():
- c=db(); rows=c.execute("SELECT id,device_id,received_at,captured_at,digest,score,decision FROM evidence ORDER BY id DESC LIMIT 30").fetchall(); c.close()
- return {"count":len(rows),"latest":[dict(r) for r in rows]}
+ c=db(); rows=c.execute("SELECT id,device_id,received_at,captured_at,digest,score,decision,evidence_json FROM evidence ORDER BY id DESC LIMIT 30").fetchall(); c.close()
+ latest=[]
+ for row in rows:
+  item=dict(row)
+  try:
+   evidence=json.loads(item.pop("evidence_json") or "{}")
+   item["checks"]=evidence.get("checks",{})
+   item["details"]=evidence.get("details",{})
+   item["platform"]=evidence.get("platform","unknown")
+  except (TypeError,ValueError):
+   item["checks"]={}; item["details"]={}; item["platform"]="unknown"
+  latest.append(item)
+ return {"count":len(latest),"latest":latest}
 
 @app.post("/api/v1/evidence")
 def submit(p:Evidence,authorization:str|None=Header(default=None)):
