@@ -130,7 +130,10 @@ def auth_register(p:RegisterInput):
 def auth_login(p:LoginInput):
  email=norm_email(p.email); c=db(); r=c.execute("SELECT * FROM users WHERE email=?",(email,)).fetchone()
  if not r or not pw_ok(p.password,r["password_hash"]): c.close(); raise HTTPException(401,"Invalid email or password.")
- if not r["verified"]: c.close(); raise HTTPException(403,"Verify your email before signing in.")
+ if not r["verified"]:
+  try: new_code(c,r["id"],email)
+  except Exception: c.close(); raise
+  c.close(); return {"status":"verification_sent","email":email,"expires_in_minutes":10}
  try: new_code(c,r["id"],email)
  except Exception: c.close(); raise
  c.close(); return {"status":"otp_required","email":email,"expires_in_minutes":10}
